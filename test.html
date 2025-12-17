@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kiro Snake AI Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #000; 
+            color: #0f0; 
+            text-align: center; 
+            padding: 50px;
+        }
+        h1 { color: #0f0; }
+        canvas { 
+            border: 2px solid #0f0; 
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 Kiro Snake AI - Test Version</h1>
+    <p>If you can see this, the server is working!</p>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <p>Press SPACE to start the simple test game</p>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Simple test animation
+        let x = 200, y = 200;
+        let dx = 2, dy = 2;
+        
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw moving square
+            ctx.fillStyle = '#0f0';
+            ctx.fillRect(x, y, 20, 20);
+            
+            x += dx;
+            y += dy;
+            
+            if (x <= 0 || x >= canvas.width - 20) dx = -dx;
+            if (y <= 0 || y >= canvas.height - 20) dy = -dy;
+            
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                alert('Kiro Snake AI is working! 🎮');
+            }
+        });
+        
+        console.log('🎮 Kiro Snake AI Test - Working!');
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "kiro-snake-ai",
+  "version": "2.0.0",
+  "description": "Kiro Snake AI - Retro Revival Edition with Advanced AI Features",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y http-server -p 8080 -o",
+    "dev": "npx -y http-server -p 8080",
+    "build": "echo 'No build step required for static HTML game'",
+    "test": "echo 'No tests configured'"
+  },
+  "keywords": [
+    "kiro",
+    "snake",
+    "game",
+    "ai",
+    "retro",
+    "pathfinding",
+    "machine-learning",
+    "autopilot",
+    "a-star",
+    "dynamic-difficulty"
+  ],
+  "author": "Kiro AI Assistant",
+  "license": "MIT",
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.15.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

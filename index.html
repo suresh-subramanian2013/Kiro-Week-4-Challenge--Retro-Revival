@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Enhanced Retro Snake Game - Classic gameplay with modern AI features">
+    <meta name="keywords" content="snake game, AI, retro gaming, pathfinding, machine learning">
+    <title>🎮 Kiro Snake AI - Retro Revival</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="crt-overlay"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="retro-header">
+            <h1 class="glitch" data-text="🎮 KIRO SNAKE AI">🎮 KIRO SNAKE AI</h1>
+            <p class="subtitle">Powered by Kiro AI Assistant - Retro Revival Edition</p>
+        </header>
+
+        <!-- Main Game Area -->
+        <div class="game-wrapper">
+            <!-- Left Panel - Controls & Info -->
+            <aside class="control-panel">
+                <div class="window">
+                    <div class="window-header">
+                        <span class="window-title">⚙️ CONTROLS</span>
+                    </div>
+                    <div class="window-body">
+                        <div class="control-section">
+                            <h3>🎯 Game Controls</h3>
+                            <div class="key-bindings">
+                                <div class="key-row">
+                                    <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>
+                                    <span>Move</span>
+                                </div>
+                                <div class="key-row">
+                                    <kbd>SPACE</kbd>
+                                    <span>Pause</span>
+                                </div>
+                                <div class="key-row">
+                                    <kbd>R</kbd>
+                                    <span>Restart</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <h3>🤖 Kiro AI Features</h3>
+                            <div class="ai-controls">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="aiSuggestions">
+                                    <span class="slider"></span>
+                                    <span class="label-text">AI Path Hints</span>
+                                </label>
+                                
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="autopilot">
+                                    <span class="slider"></span>
+                                    <span class="label-text">Kiro Autopilot</span>
+                                </label>
+                                
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="dynamicDifficulty" checked>
+                                    <span class="slider"></span>
+                                    <span class="label-text">Smart Difficulty</span>
+                                </label>
+
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="kiroTips">
+                                    <span class="slider"></span>
+                                    <span class="label-text">Kiro Tips</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <h3>🎚️ Speed Control</h3>
+                            <input type="range" id="speedSlider" min="1" max="10" value="5" class="retro-slider">
+                            <div class="speed-display">Speed: <span id="speedValue">5</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Window -->
+                <div class="window stats-window">
+                    <div class="window-header">
+                        <span class="window-title">📊 STATISTICS</span>
+                    </div>
+                    <div class="window-body">
+                        <div class="stat-item">
+                            <span class="stat-label">Score:</span>
+                            <span class="stat-value" id="currentScore">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">High Score:</span>
+                            <span class="stat-value" id="highScore">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Length:</span>
+                            <span class="stat-value" id="snakeLength">3</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Level:</span>
+                            <span class="stat-value" id="level">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">AI Accuracy:</span>
+                            <span class="stat-value" id="aiAccuracy">--</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Kiro Score:</span>
+                            <span class="stat-value" id="kiroScore">A+</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center - Game Canvas -->
+            <main class="game-area">
+                <div class="window game-window">
+                    <div class="window-header">
+                        <span class="window-title">🎮 GAME SCREEN</span>
+                        <div class="window-controls">
+                            <button class="window-btn" id="minimizeBtn">_</button>
+                            <button class="window-btn" id="maximizeBtn">□</button>
+                            <button class="window-btn close-btn" id="closeBtn">×</button>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="gameCanvas" width="600" height="600"></canvas>
+                        <div class="game-overlay" id="gameOverlay">
+                            <div class="overlay-content">
+                                <h2 id="overlayTitle">PRESS SPACE TO START</h2>
+                                <p id="overlayMessage">Use arrow keys to control the snake</p>
+                                <button class="retro-button" id="startButton">START GAME</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel - AI Info -->
+            <aside class="info-panel">
+                <div class="window">
+                    <div class="window-header">
+                        <span class="window-title">🧠 KIRO AI STATUS</span>
+                    </div>
+                    <div class="window-body">
+                        <div class="ai-status">
+                            <div class="status-indicator">
+                                <div class="led" id="aiLed"></div>
+                                <span id="aiStatus">Kiro Ready</span>
+                            </div>
+                            <div class="ai-log" id="aiLog">
+                                <p class="log-entry">Kiro AI System Ready...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kiro Tips Window -->
+                <div class="window kiro-tips-window" id="kiroTipsWindow" style="display: none;">
+                    <div class="window-header">
+                        <span class="window-title">💡 KIRO TIPS</span>
+                    </div>
+                    <div class="window-body">
+                        <div class="kiro-tip" id="kiroTip">
+                            <p class="tip-text">Welcome! I'm Kiro, your AI assistant. Enable my features to enhance your gameplay!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Window -->
+                <div class="window about-window">
+                    <div class="window-header">
+                        <span class="window-title">ℹ️ ABOUT</span>
+                    </div>
+                    <div class="window-body">
+                        <p class="about-text">
+                            <strong>Kiro Snake AI</strong><br>
+                            Retro Revival Edition<br><br>
+                            Classic Snake game enhanced with:<br>
+                            • A* Pathfinding AI<br>
+                            • Dynamic Difficulty<br>
+                            • Neural Network Autopilot<br>
+                            • Smart Decision Making<br><br>
+                            Developed with Kiro AI Assistant
+                        </p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Footer -->
+        <footer class="retro-footer">
+            <p>🚀 Kiro Snake AI | 🤖 Powered by Kiro Assistant | 💻 Retro Revival Edition</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0"></script>
+    <script src="snake.js"></script>
+    <script src="food.js"></script>
+    <script src="ai-pathfinding.js"></script>
+    <script src="ai-difficulty.js"></script>
+    <script src="ai-autopilot.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

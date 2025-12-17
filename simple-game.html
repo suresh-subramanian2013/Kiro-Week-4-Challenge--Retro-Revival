@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Kiro Snake AI - Simple Version</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Courier New', monospace;
+            color: white;
+            text-align: center;
+        }
+        
+        .game-container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #00ff00;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+        }
+        
+        canvas {
+            border: 2px solid #00ff00;
+            background: #000;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .score {
+            font-size: 18px;
+            color: #00ff00;
+            margin: 10px 0;
+        }
+        
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #00aa00;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎮 Kiro Snake AI - Simple Version</h1>
+        <p>A working version of the Kiro Snake game!</p>
+        
+        <div class="score">
+            Score: <span id="score">0</span> | 
+            High Score: <span id="highScore">0</span>
+        </div>
+        
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        
+        <div class="controls">
+            <p><strong>Controls:</strong></p>
+            <p>Arrow Keys: Move | Space: Start/Pause | R: Restart</p>
+            <button onclick="startGame()">Start Game</button>
+            <button onclick="toggleAI()">Toggle AI</button>
+        </div>
+        
+        <div id="status">Press Start Game to begin!</div>
+    </div>
+
+    <script>
+        // Simple Snake Game Implementation
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const statusElement = document.getElementById('status');
+
+        // Game variables
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+
+        let snake = [
+            {x: 10, y: 10}
+        ];
+        let food = {};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let highScore = localStorage.getItem('kiroSnakeHighScore') || 0;
+        let gameRunning = false;
+        let aiEnabled = false;
+
+        highScoreElement.textContent = highScore;
+
+        function randomFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount)
+            };
+        }
+
+        function drawGame() {
+            // Clear canvas
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw snake
+            ctx.fillStyle = '#00ff00';
+            for (let part of snake) {
+                ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize - 2, gridSize - 2);
+            }
+
+            // Draw food
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
+
+            // AI Path (simple)
+            if (aiEnabled) {
+                ctx.strokeStyle = '#00ffff';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(snake[0].x * gridSize + gridSize/2, snake[0].y * gridSize + gridSize/2);
+                ctx.lineTo(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function moveSnake() {
+            if (!gameRunning) return;
+
+            // AI Logic (simple pathfinding)
+            if (aiEnabled) {
+                const head = snake[0];
+                if (food.x > head.x && dx !== -1) { dx = 1; dy = 0; }
+                else if (food.x < head.x && dx !== 1) { dx = -1; dy = 0; }
+                else if (food.y > head.y && dy !== -1) { dx = 0; dy = 1; }
+                else if (food.y < head.y && dy !== 1) { dx = 0; dy = -1; }
+            }
+
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+            // Check wall collision
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                gameOver();
+                return;
+            }
+
+            // Check self collision
+            for (let part of snake) {
+                if (head.x === part.x && head.y === part.y) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            snake.unshift(head);
+
+            // Check food collision
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreElement.textContent = score;
+                randomFood();
+                statusElement.textContent = aiEnabled ? 'Kiro AI is playing!' : 'Great job!';
+            } else {
+                snake.pop();
+            }
+
+            drawGame();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            if (score > highScore) {
+                highScore = score;
+                highScoreElement.textContent = highScore;
+                localStorage.setItem('kiroSnakeHighScore', highScore);
+                statusElement.textContent = 'New High Score! Game Over - Press Start to play again';
+            } else {
+                statusElement.textContent = 'Game Over - Press Start to play again';
+            }
+        }
+
+        function startGame() {
+            snake = [{x: 10, y: 10}];
+            dx = 0;
+            dy = 0;
+            score = 0;
+            scoreElement.textContent = score;
+            gameRunning = true;
+            randomFood();
+            statusElement.textContent = aiEnabled ? 'Kiro AI is playing!' : 'Use arrow keys to move!';
+            drawGame();
+        }
+
+        function toggleAI() {
+            aiEnabled = !aiEnabled;
+            statusElement.textContent = aiEnabled ? 
+                'Kiro AI Enabled - Watch it play!' : 
+                'Kiro AI Disabled - You control the snake!';
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning || aiEnabled) return;
+
+            switch(e.code) {
+                case 'ArrowUp':
+                    if (dy !== 1) { dx = 0; dy = -1; }
+                    break;
+                case 'ArrowDown':
+                    if (dy !== -1) { dx = 0; dy = 1; }
+                    break;
+                case 'ArrowLeft':
+                    if (dx !== 1) { dx = -1; dy = 0; }
+                    break;
+                case 'ArrowRight':
+                    if (dx !== -1) { dx = 1; dy = 0; }
+                    break;
+                case 'Space':
+                    e.preventDefault();
+                    if (gameRunning) {
+                        gameRunning = false;
+                        statusElement.textContent = 'Paused - Press Start to continue';
+                    } else {
+                        startGame();
+                    }
+                    break;
+                case 'KeyR':
+                    startGame();
+                    break;
+            }
+        });
+
+        // Game loop
+        setInterval(moveSnake, 150);
+
+        // Initialize
+        randomFood();
+        drawGame();
+        
+        console.log('🎮 Kiro Snake AI - Simple Version Loaded!');
+        console.log('🤖 Toggle AI to watch Kiro play automatically!');
+    </script>
+</body>
+</html>
